@@ -1,59 +1,36 @@
-# ClientJobPortal
+# TalynqQ job portal
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.0.2.
+Angular 21 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 13-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration and mobile use.
 
-## Development server
+## Local setup
 
-To start a local development server, run:
+Use Node 24 and the npm 6 version pinned for the version 1 lockfile. Start the matching Spring API on port 8080 first. From the repository root run
 
-```bash
-ng serve
+```sh
+npx -y npm@6.14.18 ci --no-audit
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Open http://localhost:4200/login. The development proxy in proxy.json forwards /api to the local backend. public/config.json supplies the API base. Keep it on a trusted origin. The client stores the signed session in local storage. Sign out on shared devices.
 
-## Code scaffolding
+## Workspaces
 
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+- Job seekers can edit their profile, upload or replace a PDF up to 3 MB, search jobs with filters, save listings, submit applications with an optional cover letter, track stages and manage their reviews.
+- Company registration creates a company. Use Hiring dashboard to edit the profile, publish jobs, close or reopen them and remove listings. Applicants displays the original submissions and offers the next valid decision. Legacy companies require verified ownership.
+- Administrators can disable or enable accounts, assign verified owners to unowned companies, edit companies and jobs and moderate reviews. Provision the first admin using the backend README.
+- Notifications refresh on page navigation and after changes. Search and pagination operate on API results in the browser. Use the sidebar on desktop and swipe the navigation strip on a phone. Details and forms open on the right.
 
-```bash
-ng generate component component-name
+## Verification
+
+```sh
+npm test -- --watch=false
+npm run build
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+For a manual integration check, use two browser profiles. Create a company, post a job, then register a job seeker and upload a sample PDF. Apply and verify that a duplicate is blocked. Open Applicants as the employer, download the attached PDF, advance the stage and verify the job seeker's notification. Test that another company cannot read that application.
 
-```bash
-ng generate --help
-```
+## Structure and deployment
 
-## Building
+The active routes are in src/app/app.routes.ts. Auth screens are in features/auth. The shared workspace is in features/workspace/pages/portal with typed API calls in core/portal-api.ts. Previous standalone feature screens remain in the source tree but are not routed. Forms and detail panels use native dialogs with Escape support.
 
-To build the project run:
-
-```bash
-ng build
-```
-
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
-
-## Running unit tests
-
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+The build writes to dist/client-job-portal. Serve the browser bundle with a fallback to index.html for client routes. For Netlify configure BACKEND_URL to the HTTPS backend origin without /api. Keep the /api proxy ahead of the SPA fallback. Confirm binary PDF transfer and request-size limits on the deployment platform. Production hosting has not been verified.

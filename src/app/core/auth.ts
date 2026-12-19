@@ -8,7 +8,7 @@ import { computed, inject, Injectable, PLATFORM_ID, signal } from '@angular/core
 export interface AuthUser {
   id: number;
   email: string;
-  role: 'USER' | 'COMPANY';
+  role: 'USER' | 'COMPANY' | 'ADMIN';
   token: string;
 }
 
@@ -65,7 +65,16 @@ export class Auth {
     const stored = localStorage.getItem('auth_user');
 
     if (stored) {
-      this._user.set(JSON.parse(stored));
+      try {
+        const session = JSON.parse(stored);
+        const claims = JSON.parse(
+          atob(session.token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/')),
+        );
+        if (claims.exp * 1000 > Date.now()) this._user.set(session);
+        else this.logout();
+      } catch {
+        this.logout();
+      }
     }
   }
 }

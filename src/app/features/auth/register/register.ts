@@ -36,7 +36,7 @@ export class Register {
   formData = this.fb.nonNullable.group({
     name: ['', Validators.required],
     email: ['', [Validators.required, Validators.email]],
-    password: ['', Validators.required],
+    password: ['', [Validators.required,Validators.minLength(8)]],
     role: ['USER', Validators.required],
   });
 

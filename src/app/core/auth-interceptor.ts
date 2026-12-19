@@ -1,3 +1,5 @@
+import { Router } from '@angular/router';
+import { tap } from 'rxjs';
 import { HttpInterceptorFn } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Auth } from './auth';
@@ -24,5 +26,15 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
     },
   });
 
-  return next(authReq);
+  const router = inject(Router);
+  return next(authReq).pipe(
+    tap({
+      error: (e) => {
+        if (e.status === 401) {
+          auth.logout();
+          router.navigateByUrl('/login');
+        }
+      },
+    }),
+  );
 };

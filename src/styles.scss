@@ -82,3 +82,11 @@ h1, h2, h3 {
 * {
   box-sizing: border-box;
 }
+
+.auth-page .auth-card {
+  width: min(420px, 94vw);
+  border: 1px solid #e0e3e7;
+  box-shadow: 0 6px 30px #1733530a;
+  .logo .highlight {color:#1468b7}
+  .submit-btn:not(:disabled) {background:#282828;color:#fff;border-radius:9px}
+}

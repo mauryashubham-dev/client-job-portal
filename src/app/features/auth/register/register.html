@@ -10,7 +10,7 @@
     <form [formGroup]="formData" (ngSubmit)="submit()" [class.loading]="loading()">
       <!-- Name -->
       <mat-form-field appearance="outline" class="full-width">
-        <mat-label>Name</mat-label>
+        <mat-label>Full name or company name</mat-label>
         <input matInput type="text" formControlName="name" />
         <mat-error>
           @if (formData.controls.name.touched && formData.controls.name.invalid) { Enter your name }
@@ -34,7 +34,7 @@
         <input matInput type="password" formControlName="password" />
         <mat-error>
           @if (formData.controls.password.touched && formData.controls.password.invalid) { Enter
-          your password }
+          at least 8 characters }
         </mat-error>
       </mat-form-field>
 

@@ -18,7 +18,7 @@ export interface LoginRequest {
 export interface LoginResponse {
   id: number;
   email: string;
-  role: 'USER' | 'COMPANY';
+  role: 'USER' | 'COMPANY' | 'ADMIN';
   token: string;
 }
 

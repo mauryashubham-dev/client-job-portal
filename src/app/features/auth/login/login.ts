@@ -48,8 +48,8 @@ export class Login {
     this.loading.set(true);
     this.authApi.login(this.formData.getRawValue()).subscribe({
       next: (res) => {
-        this.auth.login(res);
-        this.router.navigateByUrl('/jobs');
+        this.auth.login({...res,email:this.formData.getRawValue().email});
+        this.router.navigateByUrl(res.role==='ADMIN'?'/users':res.role==='COMPANY'?'/company/dashboard':'/jobs');
       },
       error: (err) => {
         console.error(err);

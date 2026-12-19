@@ -39,12 +39,15 @@ export async function handler(event) {
   }
 
   const response = await fetch(url, requestInit);
-  const data = await response.text();
+  const pdf = response.headers.get("content-type")?.includes("application/pdf");
+  const data = pdf ? Buffer.from(await response.arrayBuffer()).toString("base64") : await response.text();
 
   return {
     statusCode: response.status,
     body: data,
+    isBase64Encoded: !!pdf,
     headers: {
+      "Cache-Control": "no-store",
       'Content-Type': response.headers.get('content-type') || 'application/json',
     },
   };

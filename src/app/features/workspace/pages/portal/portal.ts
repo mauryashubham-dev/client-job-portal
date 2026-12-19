@@ -82,6 +82,8 @@ export class Portal {
   size = 8;
   filters = false;
   companyFilter = 0;
+  pay: number | null = null;
+  years: number | null = null;
   nextStage = nextStage;
   constructor() {
     this.load();
@@ -153,6 +155,10 @@ export class Portal {
       .filter(
         (j) =>
           this.matches(j.title, j.location, j.company?.name, ...j.skills) &&
+          (!this.pay || Number(j.maxSalary || j.minSalary) >= this.pay) &&
+          (this.years == null ||
+            (this.years >= (j.experience.minYears ?? 0) &&
+              this.years <= (j.experience.maxYears ?? Infinity))) &&
           (!this.work || j.jobType === this.work) &&
           (!this.kind || j.employmentType === this.kind) &&
           (!this.place || j.location === this.place) &&
@@ -185,6 +191,7 @@ export class Portal {
     return values.join(' ').toLowerCase().includes(this.filter.toLowerCase().trim());
   }
   reset() {
+    this.pay = this.years = null;
     this.filter = this.work = this.kind = this.place = this.stage = '';
     this.companyFilter = this.page = 0;
   }
@@ -270,7 +277,14 @@ export class Portal {
       this.draft,
     );
   }
-  toggleJob(j:Job){return this.save("PUT","/jobs/"+j.id,{...j,minExperience:j.experience.minYears,maxExperience:j.experience.maxYears,closed:!j.closed})}
+  toggleJob(j: Job) {
+    return this.save('PUT', '/jobs/' + j.id, {
+      ...j,
+      minExperience: j.experience.minYears,
+      maxExperience: j.experience.maxYears,
+      closed: !j.closed,
+    });
+  }
   saveJob() {
     const d = this.draft;
     if (+d['maxExperience'] < +d['minExperience'] || +d['maxSalary'] < +d['minSalary']) {

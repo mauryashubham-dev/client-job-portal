@@ -118,6 +118,22 @@
                 <option>{{ o }}</option>
               }
             </select>
+            <input
+              type="number"
+              min="0"
+              aria-label="Experience in years"
+              placeholder="Experience in years"
+              [(ngModel)]="years"
+              (ngModelChange)="page = 0"
+            />
+            <input
+              type="number"
+              min="0"
+              aria-label="Minimum yearly salary"
+              placeholder="Minimum salary (₹/year)"
+              [(ngModel)]="pay"
+              (ngModelChange)="page = 0"
+            />
             <select aria-label="Company" [(ngModel)]="companyFilter" (ngModelChange)="page = 0">
               <option [ngValue]="0">All companies</option>
               @for (c of companies; track c.id) {
@@ -191,12 +207,12 @@
           }
           @for (r of reviews; track r.id) {
             @if (
-              matches(r.title, r.company?.name, r.description) &&
-              (!employer || r.company?.id === me?.companyId)
+              matches(r.title, r.company.name, r.description) &&
+              (!employer || r.company.id === me?.companyId)
             ) {
               <article>
                 <div>
-                  <small>{{ r.company?.name }} · {{ r.createdAt | date }}</small>
+                  <small>{{ r.company.name }} · {{ r.createdAt | date }}</small>
                   <h3>
                     {{ r.title }} <b>{{ r.rating }} ★</b>
                   </h3>
@@ -309,7 +325,7 @@
       <h2 id="drawer-title">{{ mode }}</h2>
     </div>
     <span class="spacer"></span
-    ><button class="circle" aria-label="Close" (click)="close()">×</button>
+    ><button autofocus class="circle" aria-label="Close" (click)="close()">×</button>
   </div>
   <div class="body">
     @if (error()) {
@@ -323,7 +339,7 @@
       }
       <p class="info">
         {{ j.experience.label || 'Experience not specified' }} ·
-        {{ j.minSalary || 'Salary not listed' }} {{ j.maxSalary ? ' – ' + j.maxSalary : '' }}
+        {{ j.salary?.display || 'Salary not listed' }} {{ j.salary?.display ? 'per year' : '' }}
       </p>
       <h3>Description</h3>
       <p>{{ j.description }}</p>
@@ -353,9 +369,7 @@
       @if (manage(j)) {
         <div class="line">
           <button (click)="editJob(j)">Edit</button
-          ><button
-            (click)="toggleJob(j)"
-          >
+          ><button (click)="toggleJob(j)">
             {{ j.closed ? 'Reopen' : 'Close job' }}</button
           ><button (click)="show('Delete job'); confirm = '/jobs/' + j.id">Delete</button>
         </div>
@@ -396,7 +410,7 @@
       }
       <h3>Reviews</h3>
       @for (r of reviews; track r.id) {
-        @if (r.company?.id === c.id) {
+        @if (r.company.id === c.id) {
           <p>{{ r.rating }} ★ · {{ r.title }}</p>
           {{ r.description }}
         }
@@ -458,7 +472,13 @@
           <label
             >{{ k.slice(0, 3) | titlecase }} {{ k.slice(3) }}
             {{ k.endsWith('Salary') ? '(₹ per year)' : '(years)'
-            }}<input type="number" min="0" required [name]="k" [(ngModel)]="draft[k]"
+            }}<input
+              type="number"
+              min="0"
+              max="999999999"
+              required
+              [name]="k"
+              [(ngModel)]="draft[k]"
           /></label>
         }
         <label>Skills (comma separated)<input name="skills" [(ngModel)]="draft['skills']" /></label>

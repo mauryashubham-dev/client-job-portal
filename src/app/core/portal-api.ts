@@ -26,6 +26,7 @@ export interface Company {
   logoUrl: string;
 }
 export interface Job {
+  salary?: { display: string };
   id: number;
   title: string;
   description: string;

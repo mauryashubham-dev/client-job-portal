@@ -278,3 +278,14 @@ textarea {
     width: 100%;
   }
 }
+dialog .line + label {
+  margin-top: 20px;
+}
+button:focus-visible,
+a:focus-visible {
+  outline: 3px solid #327cca;
+  outline-offset: 2px;
+}
+.body button + button {
+  margin-left: 6px;
+}

@@ -90,3 +90,8 @@ h1, h2, h3 {
   .logo .highlight {color:#1468b7}
   .submit-btn:not(:disabled) {background:#282828;color:#fff;border-radius:9px}
 }
+
+html:has(dialog.portal-drawer[open]),
+body:has(dialog.portal-drawer[open]) {
+  overflow: hidden;
+}

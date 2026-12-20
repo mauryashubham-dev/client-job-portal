@@ -82,8 +82,8 @@ export class Portal {
   size = 8;
   filters = false;
   companyFilter = 0;
-  pay: number | null = null;
-  years: number | null = null;
+  pay = '';
+  years = '';
   nextStage = nextStage;
   constructor() {
     this.load();
@@ -155,10 +155,10 @@ export class Portal {
       .filter(
         (j) =>
           this.matches(j.title, j.location, j.company?.name, ...j.skills) &&
-          (!this.pay || Number(j.maxSalary || j.minSalary) >= this.pay) &&
-          (this.years == null ||
-            (this.years >= (j.experience.minYears ?? 0) &&
-              this.years <= (j.experience.maxYears ?? Infinity))) &&
+          (!this.pay || Number(j.maxSalary || j.minSalary) >= Number(this.pay)) &&
+          (this.years === '' ||
+            (Number(this.years) >= (j.experience.minYears ?? 0) &&
+              Number(this.years) <= (j.experience.maxYears ?? Infinity))) &&
           (!this.work || j.jobType === this.work) &&
           (!this.kind || j.employmentType === this.kind) &&
           (!this.place || j.location === this.place) &&
@@ -191,7 +191,7 @@ export class Portal {
     return values.join(' ').toLowerCase().includes(this.filter.toLowerCase().trim());
   }
   reset() {
-    this.pay = this.years = null;
+    this.pay = this.years = '';
     this.filter = this.work = this.kind = this.place = this.stage = '';
     this.companyFilter = this.page = 0;
   }
@@ -274,7 +274,7 @@ export class Portal {
     return this.save(
       this.review ? 'PUT' : 'POST',
       '/companies/' + this.company!.id + '/reviews' + (this.review ? '/' + this.review.id : ''),
-      this.draft,
+      { ...this.draft, rating: Number(this.draft['rating']) },
     );
   }
   toggleJob(j: Job) {
@@ -285,6 +285,12 @@ export class Portal {
       closed: !j.closed,
     });
   }
+  digits(event: Event, previous: unknown): string {
+    const field = event.target as HTMLInputElement;
+    // Reject a mixed paste as a whole so a decimal never silently changes magnitude.
+    if (!/^[0-9]*$/.test(field.value)) field.value = String(previous ?? '');
+    return field.value;
+  }
   saveJob() {
     const d = this.draft;
     if (+d['maxExperience'] < +d['minExperience'] || +d['maxSalary'] < +d['minSalary']) {
@@ -293,6 +299,8 @@ export class Portal {
     }
     this.save(this.job ? 'PUT' : 'POST', '/jobs' + (this.job ? '/' + this.job.id : ''), {
       ...d,
+      minExperience: Number(d['minExperience']),
+      maxExperience: Number(d['maxExperience']),
       skills: d['skills']
         .split(',')
         .map((s: string) => s.trim())

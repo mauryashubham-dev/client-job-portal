@@ -155,7 +155,7 @@ body .auth-page {
 }
 
 @media (max-width: 680px) {
-  html body .auth-page { padding: 16px 0; }
+  body .auth-page:has(.auth-card) { padding: 16px 0; }
   body .auth-page .auth-card {
     padding: 18px 14px;
     .divider::before, .divider::after { display: none; }

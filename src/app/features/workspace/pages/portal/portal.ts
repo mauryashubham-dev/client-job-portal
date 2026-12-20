@@ -1,4 +1,5 @@
-import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
+import { Loader } from '@shared/components/loader';
+import { Component, computed, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -18,7 +19,7 @@ export function nextStage(status: string) {
 }
 @Component({
   selector: 'app-portal',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [Loader, CommonModule, FormsModule, RouterLink],
   templateUrl: './portal.html',
   styleUrl: './portal.scss',
 })
@@ -31,6 +32,18 @@ export class Portal {
   candidate = this.role === 'USER';
   employer = this.role === 'COMPANY';
   admin = this.role === 'ADMIN';
+  readonly loadingMessages: Record<string, string> = {
+    jobs: 'Finding opportunities for you…',
+    'jobs/all': 'Loading all jobs…',
+    'jobs/saved': 'Fetching your saved jobs…',
+    'company/dashboard': 'Preparing your hiring dashboard…',
+    applications: this.employer ? 'Loading applicants…' : 'Loading your applications…',
+    companies: 'Discovering companies…',
+    reviews: 'Fetching reviews…',
+    notifications: 'Checking for updates…',
+    profile: 'Loading your profile…',
+    users: 'Loading workspace…',
+  };
   titles: Record<string, string> = {
     jobs: 'Jobs',
     'jobs/all': 'All jobs',
@@ -60,7 +73,8 @@ export class Portal {
   saved: number[] = [];
   notes: Notice[] = [];
   loading = signal(true);
-  busy = signal(false);
+  pending = signal('');
+  busy = computed(() => !!this.pending());
   error = signal('');
   message = signal('');
   drawer = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
@@ -252,7 +266,7 @@ export class Portal {
   }
   async save(method: string, path: string, body: unknown = null, notice = 'Changes saved') {
     if (this.busy()) return;
-    this.busy.set(true);
+    this.pending.set(path);
     this.error.set('');
     this.message.set('');
     try {
@@ -263,7 +277,7 @@ export class Portal {
     } catch (e) {
       this.fail(e);
     } finally {
-      this.busy.set(false);
+      this.pending.set('');
     }
   }
   submitDetails() {

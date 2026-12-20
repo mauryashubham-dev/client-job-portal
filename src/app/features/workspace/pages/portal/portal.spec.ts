@@ -1,4 +1,6 @@
-import { describe, it, expect } from 'vitest';
+import { TestBed } from '@angular/core/testing';
+import { Loader } from '@shared/components/loader';
+import { describe, it, expect, vi } from 'vitest';
 import { Portal, nextStage, stages } from './portal';
 describe('Application decisions', () => {
   it('offers only the next hiring step', () =>
@@ -23,5 +25,29 @@ describe('Numeric text fields', () => {
     field.value = value;
     expect(Portal.prototype.digits({ target: field } as unknown as Event, '12')).toBe('12');
     expect(field.value).toBe('12');
+  });
+});
+
+describe('Portal loading', () => {
+  it('keeps the same eight-second timer when switching to search results', () => {
+    vi.useFakeTimers();
+    const fixture = TestBed.createComponent(Loader);
+    try {
+      fixture.componentRef.setInput('message', 'Loading jobs');
+      fixture.detectChanges();
+      const status = fixture.nativeElement.querySelector('[role=status]');
+      expect(status.textContent).toContain('Loading jobs');
+      vi.advanceTimersByTime(7999);
+      fixture.componentRef.setInput('rows', true);
+      fixture.detectChanges();
+      expect(status.querySelectorAll('.placeholder')).toHaveLength(3);
+      expect(status.textContent).not.toContain('longer than usual');
+      vi.advanceTimersByTime(1);
+      fixture.detectChanges();
+      expect(status.textContent).toContain('longer than usual');
+    } finally {
+      fixture.destroy();
+      vi.useRealTimers();
+    }
   });
 });

@@ -164,3 +164,27 @@ body .auth-page {
   h1 { font-size: 26px; }
   :where(app-portal) input, :where(app-portal) textarea, :where(app-portal) select { font-size: 16px; }
 }
+
+@keyframes loader-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  app-loader { display: block; animation: loader-in 180ms ease-out; }
+  app-loader.leaving { position: absolute; inset-inline: 0; pointer-events: none; animation: loader-out 120ms forwards; }
+  @keyframes loader-in { from { opacity: 0; } }
+  @keyframes loader-out { to { opacity: 0; } }
+}
+
+:where(app-portal) button[aria-busy='true'] {
+  cursor: progress;
+  opacity: .85;
+  svg { display: none; }
+  &::before {
+    content: '';
+    width: 1em;
+    height: 1em;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    @media (prefers-reduced-motion: no-preference) { animation: loader-spin .8s linear infinite; }
+  }
+}

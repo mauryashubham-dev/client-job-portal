@@ -173,6 +173,9 @@ export class Portal {
   options(key: 'location' | 'employmentType' | 'jobType') {
     return [...new Set(this.source.map((j) => j[key]).filter(Boolean))].sort();
   }
+  get workModes() {
+    return ['All', ...this.options('jobType')];
+  }
   get active() {
     return this.source.filter((j) => !j.closed).length;
   }

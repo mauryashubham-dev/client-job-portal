@@ -1,19 +1,61 @@
 <header>
-  <strong class="brand"><i>Q</i> TalynqQ</strong><span class="spacer"></span
-  ><a routerLink="/notifications"
-    >Notifications <b>{{ unread }}</b></a
-  ><button (click)="logout()">Sign out</button>
-</header>
-<div class="shell">
-  <nav>
-    <small>{{ admin ? 'Administration' : employer ? 'Employer' : 'Job seeker' }}</small>
+  <strong class="brand"
+    ><svg width="30" height="30" viewBox="0 0 30 30" aria-hidden="true">
+      <rect x="2" y="2" width="26" height="26" rx="8" fill="#e3001c" />
+      <path
+        d="M20 20l5 5M21 14a7 7 0 1 1-14 0 7 7 0 0 1 14 0Z"
+        fill="none"
+        stroke="white"
+        stroke-width="3"
+      /></svg
+    >TalynqQ</strong
+  >
+  <nav aria-label="Workspace">
     @for (link of links; track link) {
-      <a [routerLink]="'/' + link" [class.selected]="path === link">{{ titles[link] }}</a>
+      @if (link !== 'notifications' && link !== 'profile') {
+        <a
+          [routerLink]="'/' + link"
+          [attr.aria-current]="
+            path === link || (path === 'jobs/all' && link === 'jobs') ? 'page' : null
+          "
+          >{{ titles[link] }}</a
+        >
+      }
     }
   </nav>
+  <a
+    class="bell"
+    routerLink="/notifications"
+    [attr.aria-label]="'Notifications, ' + unread + ' unread'"
+    title="Notifications"
+    ><svg viewBox="0 0 24 24"><path d="M5 10a7 7 0 0 1 14 0v5l2 3H3l2-3zM10 21h4" /></svg
+    ><span>Notifications</span>
+    @if (unread) {
+      <b>{{ unread }}</b>
+    }
+  </a>
+  <a class="account" routerLink="/profile" aria-label="My profile" title="My profile"
+    ><i>{{ me?.name?.charAt(0) || 'Q' }}</i
+    ><span>My profile</span></a
+  >
+  <button (click)="logout()">Sign out</button>
+</header>
+<div class="shell">
   <main>
     <div class="line">
       <h1>{{ titles[path] }}</h1>
+      @if (listings) {
+        <label class="search"
+          ><svg viewBox="0 0 24 24">
+            <circle cx="10" cy="10" r="7" />
+            <path d="m15 15 6 6" /></svg
+          ><input
+            aria-label="Search jobs"
+            placeholder="Search title, company, location or skill"
+            [(ngModel)]="filter"
+            (ngModelChange)="page = 0"
+        /></label>
+      }
       <span class="spacer"></span>
       @if (dashboard) {
         <button class="primary" (click)="editJob()">＋ Post job</button>
@@ -44,43 +86,86 @@
       @if (listings) {
         <div class="metrics">
           <div>
-            Open jobs<strong>{{ active }}</strong>
+            <strong
+              ><b aria-hidden="true" data-state="OPEN"
+                ><svg viewBox="0 0 24 24">
+                  <path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 11v3" /></svg></b
+              >{{ active }}</strong
+            >Open jobs
           </div>
           @if (candidate) {
             <a routerLink="/jobs/saved"
-              >Saved<strong>{{ saved.length }}</strong></a
+              ><strong
+                ><b aria-hidden="true" data-state="APPLIED"
+                  ><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" /></svg></b
+                >{{ saved.length }}</strong
+              >Saved jobs</a
             >
           }
           @if (!admin) {
             <a routerLink="/applications"
-              >{{ titles['applications'] }}<strong>{{ apps.length }}</strong></a
+              ><strong
+                ><b aria-hidden="true" data-state="INTERVIEW"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M5 2h10l4 4v16H5zM9 10h6M9 14h6M9 18h4" /></svg></b
+                >{{ apps.length }}</strong
+              >{{ titles['applications'] }}</a
             >
           }
           @if (dashboard) {
             <div>
-              Reviews<strong>{{ own?.reviewCount || 0 }}</strong>
+              <strong
+                ><b aria-hidden="true" data-state="RATING"
+                  ><svg viewBox="0 0 24 24"><path d="M3 3h18v14H9l-6 5zM7 8h10M7 12h6" /></svg></b
+                >{{ own?.reviewCount || 0 }}</strong
+              >Reviews
             </div>
             <div>
-              Rating<strong>{{ own?.rating || '—' }}</strong>
+              <strong
+                ><b aria-hidden="true" data-state="RATING"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M12 2l3 7 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z" /></svg></b
+                >{{ own?.rating || '—' }}</strong
+              >Rating
             </div>
           } @else {
             <a routerLink="/companies"
-              >Companies<strong>{{ companies.length }}</strong></a
+              ><strong
+                ><b aria-hidden="true" data-state="ADMIN"
+                  ><svg viewBox="0 0 24 24">
+                    <path d="M4 21V3h11v18M15 11h5v10M8 7h3M8 11h3M8 15h3M2 21h20" /></svg></b
+                >{{ companies.length }}</strong
+              >Companies</a
             >
           }
         </div>
       }
       @if (path !== 'profile' && path !== 'notifications') {
         <div class="line toolbar">
-          <input
-            class="search"
-            aria-label="Search"
-            placeholder="Search {{ titles[path].toLowerCase() }}"
-            [(ngModel)]="filter"
-            (ngModelChange)="page = 0"
-          />
+          @if (!listings) {
+            <input
+              class="search"
+              aria-label="Search"
+              placeholder="Search {{ titles[path].toLowerCase() }}"
+              [(ngModel)]="filter"
+              (ngModelChange)="page = 0"
+            />
+          }
           @if (listings) {
-            <button [class.selected]="filters" (click)="filters = !filters">Filters</button>
+            <div class="chips">
+              @for (mode of workModes; track mode) {
+                <button
+                  [attr.aria-pressed]="mode === 'All' ? !work : work === mode"
+                  (click)="work = mode === 'All' ? '' : mode; page = 0"
+                >
+                  {{ mode }}
+                </button>
+              }
+            </div>
+            <span class="spacer"></span>
+            <button [attr.aria-expanded]="filters" (click)="filters = !filters">
+              <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg> Filters
+            </button>
             <select aria-label="Sort" [(ngModel)]="order" (ngModelChange)="page = 0">
               <option>Newest</option>
               <option>Oldest</option>
@@ -146,10 +231,10 @@
             </select>
           </div>
         }
-        <section>
+        <section class="records">
           <div class="line">
-            <strong>{{ filtered.length }} results</strong><span class="spacer"></span>Page
-            {{ page + 1
+            <strong>{{ filtered.length }} {{ filtered.length === 1 ? 'result' : 'results' }}</strong
+            ><span class="spacer"></span>Page {{ page + 1
             }}<button aria-label="Previous page" [disabled]="!page" (click)="page = page - 1">
               ‹</button
             ><button
@@ -160,43 +245,87 @@
               ›
             </button>
           </div>
+          <div class="grid jobs labels">
+            <span>Job title</span><span>Company</span><span>Location</span><span>Experience</span
+            ><span>Annual salary</span><span>Status</span><span>Actions</span>
+          </div>
           @for (j of filtered.slice(page * size, page * size + size); track j.id) {
-            <article>
+            <article
+              class="grid jobs"
+              [class.focused]="(mode && job?.id === j.id) || (candidate && saved.includes(j.id))"
+            >
               <div>
-                <button class="link" (click)="details(j)">{{ j.title }}</button>
-                <p>{{ j.company?.name }} · {{ j.location }} · {{ j.jobType }}</p>
-                <small
-                  >{{ j.postedAt | date }} · {{ j.employmentType }} {{ j.experience.label }}</small
+                <button class="link" (click)="details(j)">{{ j.title }}</button
+                ><small>{{ j.postedAt | date }}</small>
+              </div>
+              <div>
+                {{ j.company?.name || '—' }}<small>{{ j.employmentType }}</small>
+              </div>
+              <div>
+                {{ j.location }}
+                @if (j.jobType) {
+                  <small
+                    ><b class="work-mode" [attr.data-state]="j.jobType">{{ j.jobType }}</b></small
+                  >
+                }
+              </div>
+              <div>{{ j.experience.label || '—' }}</div>
+              <div>{{ j.salary?.display || 'Not listed' }}</div>
+              <div>
+                <b
+                  [attr.data-state]="
+                    j.closed ? 'CLOSED' : candidate && applied(j.id) ? 'APPLIED' : 'OPEN'
+                  "
+                  >{{ j.closed ? 'Closed' : candidate && applied(j.id) ? 'Applied' : 'Open' }}</b
                 >
               </div>
-              <span class="spacer"></span
-              ><b [class.green]="!j.closed">{{
-                j.closed ? 'Closed' : candidate && applied(j.id) ? 'Applied' : 'Open'
-              }}</b>
-              @if (candidate) {
-                <button (click)="bookmark(j)">
-                  {{ saved.includes(j.id) ? 'Unsave' : 'Save' }}
-                </button>
-              }
-              <button (click)="details(j)">View details</button>
+              <div class="actions">
+                @if (candidate) {
+                  <button [class.saved]="saved.includes(j.id)" (click)="bookmark(j)">
+                    <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" /></svg
+                    >{{ saved.includes(j.id) ? 'Unsave' : 'Save' }}
+                  </button>
+                }
+                <button class="primary" (click)="details(j)">View details</button>
+              </div>
             </article>
           } @empty {
-            <p>No jobs here yet. Try resetting filters or checking back later.</p>
+            <div class="empty">
+              <strong>{{
+                path === 'jobs/saved' && !saved.length ? 'No saved jobs yet' : 'No matching jobs'
+              }}</strong>
+              <p>
+                {{
+                  path === 'jobs/saved' && !saved.length
+                    ? 'Save a listing to find it here later.'
+                    : 'Try another search or reset the filters.'
+                }}
+              </p>
+              @if (path === 'jobs/saved') {
+                <a routerLink="/jobs">Browse jobs →</a>
+              }
+            </div>
           }
         </section>
       }
       @if (path === 'companies') {
-        <section>
+        <section class="records">
+          <div class="grid companies labels">
+            <span>Company</span><span>Industry</span><span>Location</span><span>Open jobs</span
+            ><span>Rating</span><span>Actions</span>
+          </div>
           @for (c of companies; track c.id) {
             @if (matches(c.name, c.industry, c.location)) {
-              <article>
+              <article class="grid companies">
+                <strong>{{ c.name }}</strong
+                ><span>{{ c.industry || '—' }}</span
+                ><span>{{ c.location || '—' }}</span
+                ><span>{{ c.openJobCount }} openings</span>
                 <div>
-                  <strong>{{ c.name }}</strong>
-                  <p>{{ c.industry }} {{ c.location }}</p>
-                  {{ c.openJobCount }} openings · {{ c.reviewCount }} reviews
+                  <b data-state="RATING">{{ c.rating || '—' }} ★</b
+                  ><small>{{ c.reviewCount }} reviews</small>
                 </div>
-                <span class="spacer"></span><b>{{ c.rating || '—' }} ★</b
-                ><button (click)="companyDetails(c.id)">View company</button>
+                <button (click)="companyDetails(c.id)">View company</button>
               </article>
             }
           }
@@ -218,7 +347,7 @@
                 <div>
                   <small>{{ r.company.name }} · {{ r.createdAt | date }}</small>
                   <h3>
-                    {{ r.title }} <b>{{ r.rating }} ★</b>
+                    {{ r.title }} <b data-state="RATING">{{ r.rating }} ★</b>
                   </h3>
                   {{ r.description }}
                   <p>{{ r.pros }} {{ r.cons }}</p>
@@ -266,15 +395,20 @@
         </section>
       }
       @if (path === 'applications') {
-        <section>
+        <section class="records">
+          <div class="grid apps labels">
+            <span>Job title</span><span>{{ candidate ? 'Company' : 'Applicant' }}</span
+            ><span>Submitted</span><span>Status</span><span>Actions</span>
+          </div>
           @for (a of submissions; track a.id) {
-            <article>
+            <article class="grid apps">
+              <strong>{{ a.title }}</strong
+              ><span>{{ candidate ? a.companyName : a.name }}</span
+              ><span>{{ a.createdAt | date }}</span>
               <div>
-                <strong>{{ a.title }}</strong>
-                <p>{{ candidate ? a.companyName : a.name }} · {{ a.createdAt | date }}</p>
+                <b [attr.data-state]="a.status">{{ a.status.replace('_', ' ') | titlecase }}</b>
               </div>
-              <span class="spacer"></span><b>{{ a.status.replace('_', ' ') | titlecase }}</b
-              ><button (click)="submission = a; show('Application')">View application</button>
+              <button (click)="submission = a; show('Application')">View application</button>
             </article>
           } @empty {
             <p>No matching applications.</p>
@@ -300,15 +434,27 @@
         </section>
       }
       @if (path === 'users') {
-        <section>
+        <section class="records">
+          <div class="grid users labels">
+            <span>User</span><span>Email</span><span>Role</span><span>Status</span
+            ><span>Actions</span>
+          </div>
           @for (u of users; track u.id) {
             @if (matches(u.email, u.name, u.role)) {
-              <article>
+              <article class="grid users">
                 <div>
-                  #{{ u.id }} · {{ u.name }}
-                  <p>{{ u.email }} · {{ u.role }} {{ u.companyId ? '#' + u.companyId : '' }}</p>
+                  {{ u.name
+                  }}<small>#{{ u.id }} {{ u.companyId ? '· Company #' + u.companyId : '' }}</small>
                 </div>
-                <span class="spacer"></span>
+                <span>{{ u.email }}</span>
+                <div>
+                  <b [attr.data-state]="u.role">{{ u.role | titlecase }}</b>
+                </div>
+                <div>
+                  <b [attr.data-state]="u.disabled ? 'CLOSED' : 'OPEN'">{{
+                    u.disabled ? 'Disabled' : 'Active'
+                  }}</b>
+                </div>
                 @if (u.role !== 'ADMIN') {
                   <button (click)="save('PUT', '/users/' + u.id + '/disabled', !u.disabled)">
                     {{ u.disabled ? 'Enable' : 'Disable' }}
@@ -375,7 +521,9 @@
           <button (click)="editJob(j)">Edit</button
           ><button (click)="toggleJob(j)">
             {{ j.closed ? 'Reopen' : 'Close job' }}</button
-          ><button (click)="show('Delete job'); confirm = '/jobs/' + j.id">Delete</button>
+          ><button class="danger" (click)="show('Delete job'); confirm = '/jobs/' + j.id">
+            Delete
+          </button>
         </div>
       }
     }
@@ -408,7 +556,9 @@
           (click)="save('PUT', '/companies/' + c.id + '/owner/' + draft['owner'])"
         >
           Assign owner</button
-        ><button (click)="show('Delete company'); confirm = '/companies/' + c.id">Delete</button>
+        ><button class="danger" (click)="show('Delete company'); confirm = '/companies/' + c.id">
+          Delete
+        </button>
       }
       <h3>Open jobs</h3>
       @for (j of jobs; track j.id) {
@@ -428,7 +578,7 @@
     }
     @if (mode === 'Application' && submission; as a) {
       <h2>{{ a.title }}</h2>
-      <b>{{ a.status.replace('_', ' ') | titlecase }}</b>
+      <b [attr.data-state]="a.status">{{ a.status.replace('_', ' ') | titlecase }}</b>
       <h3>{{ a.name }}</h3>
       <p>{{ a.email }}</p>
       <p>{{ a.skills }}</p>

@@ -1,7 +1,5 @@
 :host { display: block; background: white; min-height: 100dvh; }
 main { padding: 22px 24px 48px; }
-p { color: #555; margin: 6px 0; white-space: pre-line; }
-small { display: block; color: #707070; font-size: 12px; margin-top: 3px; }
 
 header, .brand, nav, .line, .actions, .account, .metrics, .chips, article, .bell {
   display: flex;
@@ -143,7 +141,12 @@ article { padding: 14px 12px; border-top: 1px solid #ebebeb; }
   .bell span, .account span, .spacer { display: none; }
   .account { padding: 3px; }
   .brand { gap: 4px; font-size: 16px; }
-  label.search { flex-basis: 100%; margin: 0; }
+  nav { flex-wrap: wrap; }
+  nav a { padding: 10px 8px; }
+  .search, label.search { flex-basis: 100%; max-width: none; margin: 0; }
+  .toolbar select, .toolbar input { flex-grow: 1; }
+  .actions { flex-wrap: wrap; }
+  .head > div { flex: 1; min-width: 0; }
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .line, article { justify-content: space-between; }
   .records > .line { justify-content: flex-end; gap: 6px; }

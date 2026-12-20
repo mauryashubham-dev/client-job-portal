@@ -1,3 +1,4 @@
+import { Loader } from '../../../../shared/components/loader';
 import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -18,7 +19,7 @@ export function nextStage(status: string) {
 }
 @Component({
   selector: 'app-portal',
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [Loader, CommonModule, FormsModule, RouterLink],
   templateUrl: './portal.html',
   styleUrl: './portal.scss',
 })
@@ -31,6 +32,18 @@ export class Portal {
   candidate = this.role === 'USER';
   employer = this.role === 'COMPANY';
   admin = this.role === 'ADMIN';
+  readonly loadingMessages: Record<string, string> = {
+    jobs: 'Finding opportunities for you…',
+    'jobs/all': 'Loading all jobs…',
+    'jobs/saved': 'Fetching your saved jobs…',
+    'company/dashboard': 'Preparing your hiring dashboard…',
+    applications: this.employer ? 'Loading applicants…' : 'Loading your applications…',
+    companies: 'Discovering companies…',
+    reviews: 'Fetching reviews…',
+    notifications: 'Checking for updates…',
+    profile: 'Loading your profile…',
+    users: 'Loading workspace…',
+  };
   titles: Record<string, string> = {
     jobs: 'Jobs',
     'jobs/all': 'All jobs',

@@ -73,7 +73,8 @@
       <p class="info" role="status">{{ message() }}</p>
     }
     @if (loading()) {
-      <p>Loading records…</p>
+      <app-loader animate.leave="leaving" [message]="loadingMessages[path]"
+        [rows]="listings && (!!filter.trim() || busy())" />
     } @else {
       @if (dashboard) {
         <section class="line">

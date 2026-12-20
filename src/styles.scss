@@ -164,3 +164,11 @@ body .auth-page {
   h1 { font-size: 26px; }
   :where(app-portal) input, :where(app-portal) textarea, :where(app-portal) select { font-size: 16px; }
 }
+
+@keyframes loader-spin { to { transform: rotate(1turn); } }
+@media (prefers-reduced-motion: no-preference) {
+  app-loader { display: block; animation: loader-in 180ms ease-out; }
+  app-loader.leaving { position: absolute; inset-inline: 0; pointer-events: none; animation: loader-out 120ms forwards; }
+  @keyframes loader-in { from { opacity: 0; } }
+  @keyframes loader-out { to { opacity: 0; } }
+}

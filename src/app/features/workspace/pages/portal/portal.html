@@ -119,20 +119,24 @@
               }
             </select>
             <input
-              type="number"
-              min="0"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="9"
               aria-label="Experience in years"
               placeholder="Experience in years"
-              [(ngModel)]="years"
-              (ngModelChange)="page = 0"
+              [value]="years"
+              (input)="years = digits($event, years); page = 0"
             />
             <input
-              type="number"
-              min="0"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="9"
               aria-label="Minimum yearly salary"
               placeholder="Minimum salary (₹/year)"
-              [(ngModel)]="pay"
-              (ngModelChange)="page = 0"
+              [value]="pay"
+              (input)="pay = digits($event, pay); page = 0"
             />
             <select aria-label="Company" [(ngModel)]="companyFilter" (ngModelChange)="page = 0">
               <option [ngValue]="0">All companies</option>
@@ -318,7 +322,7 @@
     }
   </main>
 </div>
-<dialog #panel (cancel)="mode = ''" aria-labelledby="drawer-title">
+<dialog class="portal-drawer" #panel (cancel)="mode = ''" aria-labelledby="drawer-title">
   <div class="line head">
     <div>
       <small>TalynqQ · {{ titles[path] }}</small>
@@ -392,7 +396,13 @@
       }
       @if (admin) {
         <p>Company #{{ c.id }}</p>
-        <label>Verified employer user ID<input type="number" [(ngModel)]="draft['owner']" /></label
+        <label
+          >Verified employer user ID<input
+            type="text"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            [value]="draft['owner'] ?? ''"
+            (input)="draft['owner'] = digits($event, draft['owner'])" /></label
         ><button
           [disabled]="!draft['owner']"
           (click)="save('PUT', '/companies/' + c.id + '/owner/' + draft['owner'])"
@@ -473,12 +483,14 @@
             >{{ k.slice(0, 3) | titlecase }} {{ k.slice(3) }}
             {{ k.endsWith('Salary') ? '(₹ per year)' : '(years)'
             }}<input
-              type="number"
-              min="0"
-              max="999999999"
+              type="text"
+              inputmode="numeric"
+              pattern="[0-9]*"
+              maxlength="9"
               required
               [name]="k"
-              [(ngModel)]="draft[k]"
+              [value]="draft[k] ?? ''"
+              (input)="draft[k] = digits($event, draft[k])"
           /></label>
         }
         <label>Skills (comma separated)<input name="skills" [(ngModel)]="draft['skills']" /></label>
@@ -506,12 +518,15 @@
           /></label>
           <label
             >Rating out of 5<input
-              type="number"
-              min="1"
-              max="5"
+              type="text"
+              inputmode="numeric"
+              pattern="[1-5]"
+              maxlength="1"
+              title="Enter a rating from 1 to 5"
               name="rating"
               required
-              [(ngModel)]="draft['rating']"
+              [value]="draft['rating'] ?? ''"
+              (input)="draft['rating'] = digits($event, draft['rating'])"
           /></label>
           <label>Pros<input name="pros" maxlength="255" [(ngModel)]="draft['pros']" /></label>
           <label>Cons<input name="cons" maxlength="255" [(ngModel)]="draft['cons']" /></label>

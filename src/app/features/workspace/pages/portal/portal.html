@@ -282,7 +282,7 @@
               </div>
               <div class="actions">
                 @if (candidate) {
-                  <button [class.saved]="saved.includes(j.id)" (click)="bookmark(j)">
+                  <button [disabled]="busy()" [attr.aria-busy]="pending() === '/saved-jobs/' + j.id" [class.saved]="saved.includes(j.id)" (click)="bookmark(j)">
                     <svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" /></svg
                     >{{ saved.includes(j.id) ? 'Unsave' : 'Save' }}
                   </button>
@@ -383,12 +383,13 @@
             <h3>Résumé</h3>
             <p>Upload a PDF up to 3 MB. Changes apply to future applications.</p>
             <input
-              type="file"
+              type="file" [disabled]="busy()"
               aria-label="Upload resume"
               accept="application/pdf"
               #file
               (change)="upload(file)"
             />
+            @if (pending() === '/resume') { <span role="status">Uploading résumé…</span> }
             @if (me.resumeAvailable) {
               <button (click)="download()">Download résumé</button>
             }
@@ -426,7 +427,7 @@
               </div>
               <span class="spacer"></span>
               @if (!n.seen) {
-                <button (click)="save('PUT', '/notifications/' + n.id)">Mark read</button>
+                <button [disabled]="busy()" [attr.aria-busy]="pending() === '/notifications/' + n.id" (click)="save('PUT', '/notifications/' + n.id)">Mark read</button>
               }
             </article>
           } @empty {
@@ -457,7 +458,7 @@
                   }}</b>
                 </div>
                 @if (u.role !== 'ADMIN') {
-                  <button (click)="save('PUT', '/users/' + u.id + '/disabled', !u.disabled)">
+                  <button [disabled]="busy()" [attr.aria-busy]="pending() === '/users/' + u.id + '/disabled'" (click)="save('PUT', '/users/' + u.id + '/disabled', !u.disabled)">
                     {{ u.disabled ? 'Enable' : 'Disable' }}
                   </button>
                 }
@@ -509,7 +510,7 @@
         }
         <button
           class="primary"
-          [disabled]="busy() || !me?.resumeAvailable || applied(j.id) || j.closed"
+          [attr.aria-busy]="pending() === '/jobs/' + j.id + '/applications'" [disabled]="busy() || !me?.resumeAvailable || applied(j.id) || j.closed"
           (click)="
             save('POST', '/jobs/' + j.id + '/applications', { letter }, 'Application submitted')
           "
@@ -520,7 +521,7 @@
       @if (manage(j)) {
         <div class="line">
           <button (click)="editJob(j)">Edit</button
-          ><button (click)="toggleJob(j)">
+          ><button [disabled]="busy()" [attr.aria-busy]="pending() === '/jobs/' + j.id" (click)="toggleJob(j)">
             {{ j.closed ? 'Reopen' : 'Close job' }}</button
           ><button class="danger" (click)="show('Delete job'); confirm = '/jobs/' + j.id">
             Delete
@@ -553,7 +554,7 @@
             [value]="draft['owner'] ?? ''"
             (input)="draft['owner'] = digits($event, draft['owner'])" /></label
         ><button
-          [disabled]="!draft['owner']"
+          [attr.aria-busy]="pending() === '/companies/' + c.id + '/owner/' + draft['owner']" [disabled]="busy() || !draft['owner']"
           (click)="save('PUT', '/companies/' + c.id + '/owner/' + draft['owner'])"
         >
           Assign owner</button
@@ -590,7 +591,7 @@
         <div class="line">
           <button
             class="primary"
-            [disabled]="busy()"
+            [disabled]="busy()" [attr.aria-busy]="busy()"
             (click)="save('PUT', '/applications/' + a.id, { status: next })"
           >
             Move to {{ next.replace('_', ' ') | titlecase }}</button
@@ -600,13 +601,13 @@
     }
     @if (mode === 'Reject application' && submission) {
       <p>Reject {{ submission.name }} for {{ submission.title }}? This decision is final.</p>
-      <button (click)="save('PUT', '/applications/' + submission.id, { status: 'REJECTED' })">
+      <button [disabled]="busy()" [attr.aria-busy]="pending() === '/applications/' + submission.id" (click)="save('PUT', '/applications/' + submission.id, { status: 'REJECTED' })">
         Confirm rejection
       </button>
     }
     @if (confirm) {
       <p>This will remove the record from the directory. This action cannot be undone.</p>
-      <button (click)="save('DELETE', confirm)">Confirm deletion</button>
+      <button [disabled]="busy()" [attr.aria-busy]="pending() === confirm" (click)="save('DELETE', confirm)">Confirm deletion</button>
     }
     @if (mode === 'Edit job' || mode === 'Post job') {
       <form ngNativeValidate (submit)="$event.preventDefault(); saveJob()">
@@ -653,7 +654,7 @@
             [(ngModel)]="draft['description']"
           ></textarea>
         </label>
-        <button class="primary" [disabled]="busy()">Save job</button>
+        <button class="primary" [disabled]="busy()" [attr.aria-busy]="busy()">Save job</button>
       </form>
     }
     @if (
@@ -709,7 +710,7 @@
             ></textarea>
           </label>
         }
-        <button class="primary" [disabled]="busy()">Save changes</button>
+        <button class="primary" [disabled]="busy()" [attr.aria-busy]="busy()">Save changes</button>
       </form>
     }
   </div>

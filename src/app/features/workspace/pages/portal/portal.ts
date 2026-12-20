@@ -1,5 +1,5 @@
-import { Loader } from '../../../../shared/components/loader';
-import { Component, inject, signal, viewChild, ElementRef } from '@angular/core';
+import { Loader } from '@shared/components/loader';
+import { Component, computed, inject, signal, viewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -73,7 +73,8 @@ export class Portal {
   saved: number[] = [];
   notes: Notice[] = [];
   loading = signal(true);
-  busy = signal(false);
+  pending = signal('');
+  busy = computed(() => !!this.pending());
   error = signal('');
   message = signal('');
   drawer = viewChild.required<ElementRef<HTMLDialogElement>>('panel');
@@ -265,7 +266,7 @@ export class Portal {
   }
   async save(method: string, path: string, body: unknown = null, notice = 'Changes saved') {
     if (this.busy()) return;
-    this.busy.set(true);
+    this.pending.set(path);
     this.error.set('');
     this.message.set('');
     try {
@@ -276,7 +277,7 @@ export class Portal {
     } catch (e) {
       this.fail(e);
     } finally {
-      this.busy.set(false);
+      this.pending.set('');
     }
   }
   submitDetails() {

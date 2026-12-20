@@ -2,6 +2,8 @@
 
 Angular 21 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 13-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration and mobile use.
 
+The workspace shows a page-specific loading message and a slow-request hint after eight seconds. Searches and filters use loaded data immediately. Pending job searches and list refreshes show placeholder rows.
+
 ## Local setup
 
 Use Node 24 and the npm 6 version pinned for the version 1 lockfile. Start the matching Spring API on port 8080 first. From the repository root run

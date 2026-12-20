@@ -172,3 +172,19 @@ body .auth-page {
   @keyframes loader-in { from { opacity: 0; } }
   @keyframes loader-out { to { opacity: 0; } }
 }
+
+:where(app-portal) button[aria-busy='true'] {
+  cursor: progress;
+  opacity: .85;
+  svg { display: none; }
+  &::before {
+    content: '';
+    width: 1em;
+    height: 1em;
+    flex: none;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    @media (prefers-reduced-motion: no-preference) { animation: loader-spin .8s linear infinite; }
+  }
+}

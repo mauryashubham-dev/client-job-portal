@@ -4,7 +4,7 @@
   "scripts": {
     "ng": "ng",
     "start": "ng serve --proxy-config proxy.json",
-    "build": "ng build",
+    "build": "ng build && node scripts/static-entry.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
     "serve:ssr:client-job-portal": "node dist/client-job-portal/server/server.mjs"

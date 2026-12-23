@@ -10,6 +10,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { AuthApi } from '@core/auth-api';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { emailValidators } from '../email-validators';
 
 @Component({
   selector: 'app-register',
@@ -35,7 +36,7 @@ export class Register {
 
   formData = this.fb.nonNullable.group({
     name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', emailValidators],
     password: ['', [Validators.required,Validators.minLength(8)]],
     role: ['USER', Validators.required],
   });

@@ -10,6 +10,7 @@ import { AuthApi } from '@core/auth-api';
 import { Auth } from '@core/auth';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { emailValidators } from '../email-validators';
 
 @Component({
   selector: 'app-login',
@@ -34,7 +35,7 @@ export class Login {
   private snackBar = inject(MatSnackBar);
 
   formData = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', emailValidators],
     password: ['', Validators.required],
   });
 

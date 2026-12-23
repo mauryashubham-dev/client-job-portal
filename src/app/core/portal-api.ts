@@ -75,11 +75,8 @@ export interface Notice {
 export class PortalApi {
   private http = inject(HttpClient);
   private base = inject(AppConfig).apiUrl;
-  get<T>(path: string) {
-    return firstValueFrom(this.http.get<T>(this.base + path));
-  }
-  async list<T>(path: string) {
-    return (await this.get<{ data: T[] }>(path)).data;
+  page<T>(view: string, filters: object) {
+    return firstValueFrom(this.http.post<T>(this.base + '/workspace/' + view, filters));
   }
   write(method: string, path: string, body: unknown) {
     return firstValueFrom(this.http.request(method, this.base + path, { body }));

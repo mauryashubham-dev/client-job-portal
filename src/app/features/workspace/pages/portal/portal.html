@@ -50,10 +50,10 @@
             <circle cx="10" cy="10" r="7" />
             <path d="m15 15 6 6" /></svg
           ><input
-            aria-label="Search jobs"
+            aria-label="Search jobs" maxlength="255"
             placeholder="Search title, company, location or skill"
             [(ngModel)]="filter"
-            (ngModelChange)="page = 0"
+            (ngModelChange)="search()"
         /></label>
       }
       <span class="spacer"></span>
@@ -72,10 +72,7 @@
     @if (message()) {
       <p class="info" role="status">{{ message() }}</p>
     }
-    @if (loading()) {
-      <app-loader animate.leave="leaving" [message]="loadingMessages[path]"
-        [rows]="listings && (!!filter.trim() || busy())" />
-    } @else {
+    @if (me) {
       @if (dashboard) {
         <section class="line">
           <strong>{{ own?.name || 'Company verification required' }}</strong>
@@ -91,7 +88,7 @@
               ><b aria-hidden="true" data-state="OPEN"
                 ><svg viewBox="0 0 24 24">
                   <path d="M3 7h18v14H3zM8 7V3h8v4M3 12h18M12 11v3" /></svg></b
-              >{{ active }}</strong
+              >{{ summary?.active }}</strong
             >Open jobs
           </div>
           @if (candidate) {
@@ -99,7 +96,7 @@
               ><strong
                 ><b aria-hidden="true" data-state="APPLIED"
                   ><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-6-4-6 4z" /></svg></b
-                >{{ saved.length }}</strong
+                >{{ summary?.saved }}</strong
               >Saved jobs</a
             >
           }
@@ -109,7 +106,7 @@
                 ><b aria-hidden="true" data-state="INTERVIEW"
                   ><svg viewBox="0 0 24 24">
                     <path d="M5 2h10l4 4v16H5zM9 10h6M9 14h6M9 18h4" /></svg></b
-                >{{ apps.length }}</strong
+                >{{ summary?.applications }}</strong
               >{{ titles['applications'] }}</a
             >
           }
@@ -135,21 +132,21 @@
                 ><b aria-hidden="true" data-state="ADMIN"
                   ><svg viewBox="0 0 24 24">
                     <path d="M4 21V3h11v18M15 11h5v10M8 7h3M8 11h3M8 15h3M2 21h20" /></svg></b
-                >{{ companies.length }}</strong
+                >{{ summary?.companies }}</strong
               >Companies</a
             >
           }
         </div>
       }
-      @if (path !== 'profile' && path !== 'notifications') {
+      @if (path !== 'profile') {
         <div class="line toolbar">
           @if (!listings) {
             <input
               class="search"
-              aria-label="Search"
+              aria-label="Search" maxlength="255"
               placeholder="Search {{ titles[path].toLowerCase() }}"
               [(ngModel)]="filter"
-              (ngModelChange)="page = 0"
+              (ngModelChange)="search()"
             />
           }
           @if (listings) {
@@ -157,7 +154,7 @@
               @for (mode of workModes; track mode) {
                 <button
                   [attr.aria-pressed]="mode === 'All' ? !work : work === mode"
-                  (click)="work = mode === 'All' ? '' : mode; page = 0"
+                  (click)="work = mode === 'All' ? '' : mode; refresh()"
                 >
                   {{ mode }}
                 </button>
@@ -167,13 +164,13 @@
             <button [attr.aria-expanded]="filters" (click)="filters = !filters">
               <svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4 2v-8z" /></svg> Filters
             </button>
-            <select aria-label="Sort" [(ngModel)]="order" (ngModelChange)="page = 0">
+            <select aria-label="Sort" [(ngModel)]="order" (ngModelChange)="refresh()">
               <option>Newest</option>
               <option>Oldest</option>
             </select>
           }
           @if (path === 'applications') {
-            <select aria-label="Status" [(ngModel)]="stage">
+            <select aria-label="Status" [(ngModel)]="stage" (ngModelChange)="refresh()">
               <option value="">All stages</option>
               @for (s of stages; track s) {
                 <option [value]="s">{{ s.replace('_', ' ') | titlecase }}</option>
@@ -186,21 +183,21 @@
       @if (listings) {
         @if (filters) {
           <div class="line toolbar">
-            <select aria-label="Location" [(ngModel)]="place" (ngModelChange)="page = 0">
+            <select aria-label="Location" [(ngModel)]="place" (ngModelChange)="refresh()">
               <option value="">All locations</option>
-              @for (o of options('location'); track o) {
+              @for (o of summary?.locations; track o) {
                 <option>{{ o }}</option>
               }
             </select>
-            <select aria-label="Work mode" [(ngModel)]="work" (ngModelChange)="page = 0">
+            <select aria-label="Work mode" [(ngModel)]="work" (ngModelChange)="refresh()">
               <option value="">All work modes</option>
-              @for (o of options('jobType'); track o) {
+              @for (o of summary?.modes; track o) {
                 <option>{{ o }}</option>
               }
             </select>
-            <select aria-label="Employment" [(ngModel)]="kind" (ngModelChange)="page = 0">
+            <select aria-label="Employment" [(ngModel)]="kind" (ngModelChange)="refresh()">
               <option value="">All employment types</option>
-              @for (o of options('employmentType'); track o) {
+              @for (o of summary?.types; track o) {
                 <option>{{ o }}</option>
               }
             </select>
@@ -212,7 +209,7 @@
               aria-label="Experience in years"
               placeholder="Experience in years"
               [value]="years"
-              (input)="years = digits($event, years); page = 0"
+              (input)="years = digits($event, years); search()"
             />
             <input
               type="text"
@@ -222,35 +219,34 @@
               aria-label="Minimum yearly salary"
               placeholder="Minimum salary (₹/year)"
               [value]="pay"
-              (input)="pay = digits($event, pay); page = 0"
+              (input)="pay = digits($event, pay); search()"
             />
-            <select aria-label="Company" [(ngModel)]="companyFilter" (ngModelChange)="page = 0">
+            <select aria-label="Company" [(ngModel)]="companyFilter" (ngModelChange)="refresh()">
               <option [ngValue]="0">All companies</option>
-              @for (c of companies; track c.id) {
+              @for (c of summary?.options; track c.id) {
                 <option [ngValue]="c.id">{{ c.name }}</option>
               }
             </select>
           </div>
         }
+      }
+    }
+    @if (loading()) {
+      <app-loader animate.leave="leaving" [message]="loadingMessages[path]"
+        [rows]="!!me || (listings && !!filter.trim())" />
+    } @else if (loadFailed) {
+      <button (click)="load()">Retry</button>
+    } @else {
+      @if (path !== 'profile') {
+        <app-pagination [total]="total" [page]="page" [size]="size" (positionChange)="refresh($event)" />
+      }
+      @if (listings) {
         <section class="records">
-          <div class="line">
-            <strong>{{ filtered.length }} {{ filtered.length === 1 ? 'result' : 'results' }}</strong
-            ><span class="spacer"></span>Page {{ page + 1
-            }}<button aria-label="Previous page" [disabled]="!page" (click)="page = page - 1">
-              ‹</button
-            ><button
-              aria-label="Next page"
-              [disabled]="(page + 1) * size >= filtered.length"
-              (click)="page = page + 1"
-            >
-              ›
-            </button>
-          </div>
           <div class="grid jobs labels">
             <span>Job title</span><span>Company</span><span>Location</span><span>Experience</span
             ><span>Annual salary</span><span>Status</span><span>Actions</span>
           </div>
-          @for (j of filtered.slice(page * size, page * size + size); track j.id) {
+          @for (j of jobs; track j.id) {
             <article
               class="grid jobs"
               [class.focused]="(mode && job?.id === j.id) || (candidate && saved.includes(j.id))"
@@ -293,11 +289,11 @@
           } @empty {
             <div class="empty">
               <strong>{{
-                path === 'jobs/saved' && !saved.length ? 'No saved jobs yet' : 'No matching jobs'
+                path === 'jobs/saved' && !summary?.saved ? 'No saved jobs yet' : 'No matching jobs'
               }}</strong>
               <p>
                 {{
-                  path === 'jobs/saved' && !saved.length
+                  path === 'jobs/saved' && !summary?.saved
                     ? 'Save a listing to find it here later.'
                     : 'Try another search or reset the filters.'
                 }}
@@ -316,19 +312,17 @@
             ><span>Rating</span><span>Actions</span>
           </div>
           @for (c of companies; track c.id) {
-            @if (matches(c.name, c.industry, c.location)) {
-              <article class="grid companies">
-                <strong>{{ c.name }}</strong
-                ><span>{{ c.industry || '—' }}</span
-                ><span>{{ c.location || '—' }}</span
-                ><span>{{ c.openJobCount }} openings</span>
-                <div>
-                  <b data-state="RATING">{{ c.rating || '—' }} ★</b
-                  ><small>{{ c.reviewCount }} reviews</small>
-                </div>
-                <button (click)="companyDetails(c.id)">View company</button>
-              </article>
-            }
+            <article class="grid companies">
+              <strong>{{ c.name }}</strong
+              ><span>{{ c.industry || '—' }}</span
+              ><span>{{ c.location || '—' }}</span
+              ><span>{{ c.openJobCount }} openings</span>
+              <div>
+                <b data-state="RATING">{{ c.rating || '—' }} ★</b
+                ><small>{{ c.reviewCount }} reviews</small>
+              </div>
+              <button (click)="companyDetails(c.id)">View company</button>
+            </article>
           }
         </section>
       }
@@ -340,35 +334,30 @@
             </p>
           }
           @for (r of reviews; track r.id) {
-            @if (
-              matches(r.title, r.company.name, r.description) &&
-              (!employer || r.company.id === me?.companyId)
-            ) {
-              <article>
-                <div>
-                  <small>{{ r.company.name }} · {{ r.createdAt | date }}</small>
-                  <h3>
-                    {{ r.title }} <b data-state="RATING">{{ r.rating }} ★</b>
-                  </h3>
-                  {{ r.description }}
-                  <p>{{ r.pros }} {{ r.cons }}</p>
-                </div>
-                <span class="spacer"></span>
-                @if (r.authorId === me?.id) {
-                  <button (click)="reviewForm(r.company, r)">Edit</button>
-                }
-                @if (admin || r.authorId === me?.id) {
-                  <button
-                    (click)="
-                      show('Delete review');
-                      confirm = '/companies/' + r.company.id + '/reviews/' + r.id
-                    "
-                  >
-                    Delete
-                  </button>
-                }
-              </article>
-            }
+            <article>
+              <div>
+                <small>{{ r.company.name }} · {{ r.createdAt | date }}</small>
+                <h3>
+                  {{ r.title }} <b data-state="RATING">{{ r.rating }} ★</b>
+                </h3>
+                {{ r.description }}
+                <p>{{ r.pros }} {{ r.cons }}</p>
+              </div>
+              <span class="spacer"></span>
+              @if (r.authorId === me?.id) {
+                <button (click)="reviewForm(r.company, r)">Edit</button>
+              }
+              @if (admin || r.authorId === me?.id) {
+                <button
+                  (click)="
+                    show('Delete review');
+                    confirm = '/companies/' + r.company.id + '/reviews/' + r.id
+                  "
+                >
+                  Delete
+                </button>
+              }
+            </article>
           }
         </section>
       }
@@ -402,7 +391,7 @@
             <span>Job title</span><span>{{ candidate ? 'Company' : 'Applicant' }}</span
             ><span>Submitted</span><span>Status</span><span>Actions</span>
           </div>
-          @for (a of submissions; track a.id) {
+          @for (a of apps; track a.id) {
             <article class="grid apps">
               <strong>{{ a.title }}</strong
               ><span>{{ candidate ? a.companyName : a.name }}</span
@@ -442,28 +431,26 @@
             ><span>Actions</span>
           </div>
           @for (u of users; track u.id) {
-            @if (matches(u.email, u.name, u.role)) {
-              <article class="grid users">
-                <div>
-                  {{ u.name
-                  }}<small>#{{ u.id }} {{ u.companyId ? '· Company #' + u.companyId : '' }}</small>
-                </div>
-                <span>{{ u.email }}</span>
-                <div>
-                  <b [attr.data-state]="u.role">{{ u.role | titlecase }}</b>
-                </div>
-                <div>
-                  <b [attr.data-state]="u.disabled ? 'CLOSED' : 'OPEN'">{{
-                    u.disabled ? 'Disabled' : 'Active'
-                  }}</b>
-                </div>
-                @if (u.role !== 'ADMIN') {
-                  <button [disabled]="busy()" [attr.aria-busy]="pending() === '/users/' + u.id + '/disabled'" (click)="save('PUT', '/users/' + u.id + '/disabled', !u.disabled)">
-                    {{ u.disabled ? 'Enable' : 'Disable' }}
-                  </button>
-                }
-              </article>
-            }
+            <article class="grid users">
+              <div>
+                {{ u.name
+                }}<small>#{{ u.id }} {{ u.companyId ? '· Company #' + u.companyId : '' }}</small>
+              </div>
+              <span>{{ u.email }}</span>
+              <div>
+                <b [attr.data-state]="u.role">{{ u.role | titlecase }}</b>
+              </div>
+              <div>
+                <b [attr.data-state]="u.disabled ? 'CLOSED' : 'OPEN'">{{
+                  u.disabled ? 'Disabled' : 'Active'
+                }}</b>
+              </div>
+              @if (u.role !== 'ADMIN') {
+                <button [disabled]="busy()" [attr.aria-busy]="pending() === '/users/' + u.id + '/disabled'" (click)="save('PUT', '/users/' + u.id + '/disabled', !u.disabled)">
+                  {{ u.disabled ? 'Enable' : 'Disable' }}
+                </button>
+              }
+            </article>
           }
         </section>
       }
@@ -529,7 +516,9 @@
         </div>
       }
     }
-    @if (mode === 'Company profile' && company; as c) {
+    @if (mode === 'Company profile' && drawerLoading()) {
+      <app-loader message="Loading company details…" [rows]="true" />
+    } @else if (mode === 'Company profile' && company; as c) {
       <h2>{{ c.name }}</h2>
       <p>{{ c.industry }} · {{ c.location }}</p>
       <p>{{ c.description }}</p>
@@ -537,8 +526,8 @@
         {{ c.openJobCount }} open jobs · {{ c.reviewCount }} reviews · {{ c.rating || '—' }} ★
       </p>
       @if (candidate) {
-        <button (click)="reviewForm(c, myReview(c.id))">
-          {{ myReview(c.id) ? 'Edit review' : 'Write review' }}
+        <button (click)="reviewForm(c, feedback?.mine)">
+          {{ feedback?.mine ? 'Edit review' : 'Write review' }}
         </button>
       }
       @if (admin || (employer && me?.companyId === c.id)) {
@@ -563,18 +552,24 @@
         </button>
       }
       <h3>Open jobs</h3>
-      @for (j of jobs; track j.id) {
-        @if (!j.closed && j.company?.id === c.id) {
-          <p>
-            <button class="link" (click)="details(j)">{{ j.title }}</button>
-          </p>
+      @if (openings; as list) {
+        @for (j of list.items; track j.id) {
+          <p><button class="link" (click)="details(j)">{{ j.title }}</button></p>
+        }
+        @if (list.total > 10) {
+          <app-pagination [total]="list.total" [page]="list.page" [size]="openingSize"
+            (positionChange)="companyDetails(c.id, 'openings', $event)" />
         }
       }
       <h3>Reviews</h3>
-      @for (r of reviews; track r.id) {
-        @if (r.company.id === c.id) {
+      @if (feedback; as list) {
+        @for (r of list.items; track r.id) {
           <p>{{ r.rating }} ★ · {{ r.title }}</p>
           {{ r.description }}
+        }
+        @if (list.total > 10) {
+          <app-pagination [total]="list.total" [page]="list.page" [size]="reviewSize"
+            (positionChange)="companyDetails(c.id, 'feedback', $event)" />
         }
       }
     }

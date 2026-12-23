@@ -2,7 +2,9 @@
 
 Angular 21 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 15-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration, mobile use and troubleshooting.
 
-The workspace shows a page-specific loading message and a slow-request hint after eight seconds. Searches and filters use loaded data immediately. Pending job searches and list refreshes show placeholder rows.
+The workspace shows a page-specific loading message and a slow-request hint after eight seconds. Search waits 400 ms after the last keystroke. Pending searches and list refreshes show placeholder rows.
+
+Deploy the backend with POST `/api/workspace/{view}` support before this client. The request body carries pagination and filters through the existing Netlify proxy. Legacy GET endpoints remain available for older clients.
 
 ## Local setup
 
@@ -20,7 +22,7 @@ Open http://localhost:4200/login. The development proxy in proxy.json forwards /
 - Job seekers can edit their profile, upload or replace a PDF up to 3 MB, search jobs with filters, save listings, submit applications with an optional cover letter, track stages and manage their reviews.
 - Company registration creates a company. Use Hiring dashboard to edit the profile, publish jobs, close or reopen them and remove listings. Applicants displays the original submissions and offers the next valid decision. Legacy companies require verified ownership.
 - Administrators can disable or enable accounts, assign verified owners to unowned companies, edit companies and jobs and moderate reviews. Provision the first admin using the backend README.
-- Notifications refresh on page navigation and after changes. Search and pagination operate on API results in the browser. Use the sidebar on desktop and swipe the navigation strip on a phone. Details and forms open on the right.
+- Notifications refresh on page navigation and after changes. The server filters and sorts before paging. Choose 10 (default), 20, 50 or 100 rows per page. Changing filters or page size returns to the first page. Use the navigation links at the top on desktop and mobile. Details and forms open on the right.
 
 ## Verification
 

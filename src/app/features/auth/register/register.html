@@ -22,9 +22,7 @@
         <mat-label>Email</mat-label>
         <input matInput type="email" formControlName="email" />
         <mat-error>
-          @if (formData.controls.email.touched && formData.controls.email.invalid) { @if
-          (formData.controls.email.hasError('required')) { Enter your email } @if
-          (formData.controls.email.hasError('email')) { Enter a valid email } }
+          {{ formData.controls.email.hasError('required') ? 'Enter your email' : 'Please enter a valid email address.' }}
         </mat-error>
       </mat-form-field>
 

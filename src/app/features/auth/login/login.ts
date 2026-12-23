@@ -6,10 +6,11 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { AuthApi } from '@core/auth-api';
+import { AuthApi, authErrorMessage } from '@core/auth-api';
 import { Auth } from '@core/auth';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { emailValidators } from '../email-validators';
 
 @Component({
   selector: 'app-login',
@@ -34,7 +35,7 @@ export class Login {
   private snackBar = inject(MatSnackBar);
 
   formData = this.fb.nonNullable.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', emailValidators],
     password: ['', Validators.required],
   });
 
@@ -52,9 +53,7 @@ export class Login {
         this.router.navigateByUrl(res.role==='ADMIN'?'/users':res.role==='COMPANY'?'/company/dashboard':'/jobs');
       },
       error: (err) => {
-        console.error(err);
-        const message = err?.error?.error || 'Invalid email or password';
-        this.showError(message);
+        this.showError(authErrorMessage('login', err));
         this.loading.set(false);
       },
       complete: () => {

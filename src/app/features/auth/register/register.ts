@@ -7,9 +7,10 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { Router } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { AuthApi } from '@core/auth-api';
+import { AuthApi, authErrorMessage } from '@core/auth-api';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { emailValidators } from '../email-validators';
 
 @Component({
   selector: 'app-register',
@@ -35,7 +36,7 @@ export class Register {
 
   formData = this.fb.nonNullable.group({
     name: ['', Validators.required],
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', emailValidators],
     password: ['', [Validators.required,Validators.minLength(8)]],
     role: ['USER', Validators.required],
   });
@@ -53,9 +54,7 @@ export class Register {
         this.router.navigateByUrl('/login');
       },
       error: (err) => {
-        console.error(err);
-        const message = err?.error?.error || 'Registration failed. Please try again.';
-        this.showError(message);
+        this.showError(authErrorMessage('signup', err));
         this.loading.set(false);
       },
       complete: () => {

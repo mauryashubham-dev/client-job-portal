@@ -1,6 +1,6 @@
 # TalynqQ job portal
 
-Angular 21 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 13-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration and mobile use.
+Angular 21 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 15-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration, mobile use and troubleshooting.
 
 The workspace shows a page-specific loading message and a slow-request hint after eight seconds. Searches and filters use loaded data immediately. Pending job searches and list refreshes show placeholder rows.
 

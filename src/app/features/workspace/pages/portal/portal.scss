@@ -88,11 +88,6 @@ section { margin-top: 18px; border: var(--border); border-radius: 10px; padding:
 .records {
   padding: 0;
   overflow: hidden;
-  > .line {
-    padding: 10px 14px;
-    background: var(--surface);
-    button { font-size: 18px; }
-  }
 }
 article { padding: 14px 12px; border-top: 1px solid #ebebeb; }
 .grid { display: grid; gap: 20px; }
@@ -149,8 +144,6 @@ article { padding: 14px 12px; border-top: 1px solid #ebebeb; }
   .head > div { flex: 1; min-width: 0; }
   .metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .line, article { justify-content: space-between; }
-  .records > .line { justify-content: flex-end; gap: 6px; }
-  .records > .line strong { margin-right: auto; }
   .chips { width: 100%; }
   .toolbar { justify-content: flex-start; }
 }

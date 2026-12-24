@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, input, output } from '@angular/core';
+import { Component, input, output, ChangeDetectionStrategy } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { Job } from '@features/jobs/models/job.model';
@@ -9,6 +9,7 @@ import { companyInitial, experienceDisplay, salaryDisplay } from '@features/jobs
   selector: 'app-job-card',
   imports: [CommonModule, MatCardModule, MatButtonModule],
   templateUrl: './job-card.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './job-card.scss',
 })
 export class JobCard {

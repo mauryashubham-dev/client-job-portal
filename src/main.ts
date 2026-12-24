@@ -1,7 +1,7 @@
 import { bootstrapApplication } from '@angular/platform-browser';
 import { appConfig } from './app/app.config';
 import { AppConfig } from '@core/config';
-import { App } from 'app/app';
+import { App } from './app/app';
 
 async function bootstrap() {
   const configService = new AppConfig();

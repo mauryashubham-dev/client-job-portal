@@ -1,6 +1,6 @@
 import { Pagination } from '@shared/components/pagination';
 import { Loader } from '@shared/components/loader';
-import { Component, computed, inject, signal, viewChild, ElementRef } from '@angular/core';
+import { Component, computed, inject, signal, viewChild, ElementRef, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -49,6 +49,7 @@ export function nextStage(status: string) {
   selector: 'app-portal',
   imports: [Pagination, Loader, CommonModule, FormsModule, RouterLink],
   templateUrl: './portal.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './portal.scss',
 })
 export class Portal {

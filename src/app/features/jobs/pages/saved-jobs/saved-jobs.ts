@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID, inject, signal } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, inject, signal, ChangeDetectionStrategy } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '@core/auth';
 import { JobsApi } from '@core/jobs-api';
@@ -10,6 +10,7 @@ import { SavedJob } from '@features/jobs/models/job.model';
   selector: 'app-saved-jobs',
   imports: [CommonModule, RouterLink, JobCard],
   templateUrl: './saved-jobs.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './saved-jobs.scss',
 })
 export class SavedJobs implements OnInit {

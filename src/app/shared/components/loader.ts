@@ -1,5 +1,5 @@
 import { AsyncPipe } from '@angular/common';
-import { Component, input } from '@angular/core';
+import { Component, input, ChangeDetectionStrategy } from '@angular/core';
 import { map, timer } from 'rxjs';
 
 @Component({
@@ -20,6 +20,7 @@ import { map, timer } from 'rxjs';
       }
     </div>
   `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: `
     [role=status] {
       display: grid;

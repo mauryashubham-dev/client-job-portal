@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { JobsApi } from '@core/jobs-api';
 import { Company } from '@features/jobs/models/job.model';
@@ -8,7 +8,6 @@ import { Company } from '@features/jobs/models/job.model';
   selector: 'app-companies',
   imports: [CommonModule, FormsModule],
   templateUrl: './companies.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './companies.scss',
 })
 export class Companies implements OnInit {

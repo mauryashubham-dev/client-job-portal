@@ -1,4 +1,4 @@
-import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 
@@ -11,7 +11,6 @@ import { Auth } from '@core/auth';
   selector: 'app-navbar',
   imports: [CommonModule, MatToolbarModule, MatButtonModule, RouterLink, RouterLinkActive],
   templateUrl: './navbar.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.scss',
 })
 export class Navbar {

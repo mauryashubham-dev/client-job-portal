@@ -8,7 +8,7 @@ Deploy the backend with POST `/api/workspace/{view}` support before this client.
 
 ## Local setup
 
-Use Node 24.15 or newer in the 24.x series and npm 11. The .nvmrc file selects Node 24 for local development and Netlify builds. Start the matching Spring API on port 8080 first. From the repository root run
+Use Node 24.15 or newer in the 24.x series and npm 11. Start the matching Spring API on port 8080 first. From the repository root run
 
 ```sh
 npm ci

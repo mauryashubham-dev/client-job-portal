@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { Auth } from '@core/auth';
@@ -25,7 +25,6 @@ interface DashboardJobForm {
   selector: 'app-company-dashboard',
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './dashboard.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './dashboard.scss',
 })
 export class CompanyDashboard implements OnInit {

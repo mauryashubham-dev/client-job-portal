@@ -1,11 +1,10 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { JobsApi } from '@core/jobs-api';
 import { Review } from '@features/jobs/models/job.model';
 
-@Component({ selector: 'app-reviews', imports: [CommonModule, FormsModule], templateUrl: './reviews.html', changeDetection: ChangeDetectionStrategy.Eager,
- styleUrl: './reviews.scss' })
+@Component({ selector: 'app-reviews', imports: [CommonModule, FormsModule], templateUrl: './reviews.html', styleUrl: './reviews.scss' })
 export class Reviews implements OnInit {
   private api = inject(JobsApi);
   reviews = signal<Review[]>([]);

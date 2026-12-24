@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, inject, OnInit, PLATFORM_ID, computed, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Inject, inject, OnInit, PLATFORM_ID, computed, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -24,7 +24,6 @@ import { Company, Job } from '@features/jobs/models/job.model';
     RouterLink,
   ],
   templateUrl: './jobs.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './jobs.scss',
 })
 export class Jobs implements OnInit {

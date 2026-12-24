@@ -1,5 +1,5 @@
 import { CommonModule, isPlatformBrowser } from '@angular/common';
-import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal, ChangeDetectionStrategy } from '@angular/core';
+import { Component, Inject, OnInit, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Auth } from '@core/auth';
@@ -21,7 +21,6 @@ interface FilterItem {
   selector: 'app-all-jobs',
   imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './all-jobs.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './all-jobs.scss',
 })
 export class AllJobs implements OnInit {

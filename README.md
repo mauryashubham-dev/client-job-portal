@@ -1,6 +1,6 @@
 # TalynqQ job portal
 
-Angular 21 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 15-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration, mobile use and troubleshooting.
+Angular 22.3.4 client for [Job-Application](https://github.com/mauryashubham-dev/Job-Application/pull/28). See the [illustrated 15-page user guide](docs/TalynqQ-guide.pdf) for registration, applying, reviewing applicants, notifications, administration, mobile use and troubleshooting.
 
 The workspace shows a page-specific loading message and a slow-request hint after eight seconds. Search waits 400 ms after the last keystroke. Pending searches and list refreshes show placeholder rows.
 
@@ -8,10 +8,10 @@ Deploy the backend with POST `/api/workspace/{view}` support before this client.
 
 ## Local setup
 
-Use Node 24 and the npm 6 version pinned for the version 1 lockfile. Start the matching Spring API on port 8080 first. From the repository root run
+Use Node 24.15 or newer in the 24.x series and npm 11. Start the matching Spring API on port 8080 first. From the repository root run
 
 ```sh
-npx -y npm@6.14.18 ci --no-audit
+npm ci
 npm start
 ```
 
